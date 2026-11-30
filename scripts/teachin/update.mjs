@@ -61,7 +61,7 @@ function loadBrief(state, diff) {
   const weekHits = live.filter(isHit);
   const lines = [];
   lines.push(`【宣讲会简报】${new Date().toLocaleString('zh-CN')} 更新`);
-  lines.push(`明天(${tomorrow.slice(5)} 周${wd}):共 ${tomorrowEntries.length} 场,AI 关键词命中 ${tomorrowHits.length} 场`);
+  lines.push(`今日(${tomorrow.slice(5)} 周${wd}):共 ${tomorrowEntries.length} 场,AI 关键词命中 ${tomorrowHits.length} 场`);
   for (const h of tomorrowHits) {
     const t = (h.time.match(/\d{2}:\d{2}/) || [''])[0];
     lines.push(`  🎯 ${t} ${h.name} @ ${h.place}`);
@@ -103,7 +103,7 @@ async function main() {
   }
 
   if (!flag('--render')) {
-    state.tomorrow = addDays(todayStr(), 1);
+    state.tomorrow = todayStr(); // 锚点=今天:窗口今天起 7 天,覆盖当日双选会/宣讲会
     const { entries, pagesFetched } = await fetchWeekList();
     console.error(`[update] 列表抓取完成:${entries.length} 条(第 1~${pagesFetched} 页)`);
 
@@ -167,7 +167,7 @@ async function main() {
     }
     state.entries = fresh;
   } else {
-    state.tomorrow = state.tomorrow || addDays(todayStr(), 1);
+    state.tomorrow = state.tomorrow || todayStr();
   }
 
   state.updatedAt = new Date().toLocaleString('zh-CN', { hour12: false });

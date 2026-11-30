@@ -123,12 +123,13 @@ export function addDays(dateStr, n) {
 }
 
 /**
- * 抓取"明天 → 明天+6"窗口内的列表(增量:按日期升序翻页,超出窗口即停)。
+ * 抓取"今天 → 今天+6"窗口内的列表(增量:按日期升序翻页,超出窗口即停)。
+ * 当天场次(如双选会)也在窗口内,避免"明天起"造成的当日盲区。
  * @returns {{entries: object[], pagesFetched: number}}
  */
 export async function fetchWeekList() {
-  const tomorrow = addDays(todayStr(), 1);
-  const end = addDays(tomorrow, 6);
+  const start = todayStr();
+  const end = addDays(start, 6);
   const entries = [];
   let page = 1;
   const seen = new Set();
@@ -138,7 +139,7 @@ export async function fetchWeekList() {
     let beyond = 0;
     for (const it of items) {
       if (it.date > end) { beyond += 1; continue; }
-      if (it.date >= tomorrow && !seen.has(it.id)) {
+      if (it.date >= start && !seen.has(it.id)) {
         seen.add(it.id);
         entries.push(it);
       }

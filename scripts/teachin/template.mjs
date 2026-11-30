@@ -105,7 +105,7 @@ export function renderPage(state) {
     ${target ? `<div class="countdown"><b id="cd">--</b><span>距离开场</span></div>` : ''}
   </div>
 
-  ${tomorrowHits.length ? `<h2 class="section">🎯 明天(${tomorrow.slice(5)})命中速查</h2>
+  ${tomorrowHits.length ? `<h2 class="section">🎯 今日(${tomorrow.slice(5)})命中速查</h2>
   <table class="quick"><tr><th>公司</th><th>AI 关键词命中</th><th>地点</th><th>时间</th></tr>
   ${tomorrowHits.map((h) => `<tr class="hit-row"><td><a href="${h.url}">${h.name}</a></td><td><span class="mini-hit">🎯 ${kwLabel(h)}</span></td><td>${h.place}</td><td>${(h.time.match(/\\d{2}:\\d{2}/) || [''])[0]}</td></tr>`).join('')}
   </table>` : ''}
@@ -113,10 +113,10 @@ export function renderPage(state) {
   <h2 class="section">🎯 AI 岗位命中卡片(本周共 ${hits.length} 场,含相关推荐)</h2>
   ${hits.map(cardHtml).join('\n')}
 
-  <h2 class="section">📅 本周全景(明天起 7 天,共 ${inWindow.length} 场)</h2>
+  <h2 class="section">📅 本周全景(今天起 7 天,共 ${inWindow.length} 场)</h2>
   ${weekTable(state, inWindow)}
 
-  ${tomorrowEntries.length ? `<h2 class="section">明天(${tomorrow.slice(5)})全部 ${tomorrowEntries.length} 场宣讲会一览</h2>
+  ${tomorrowEntries.length ? `<h2 class="section">今日(${tomorrow.slice(5)})全部 ${tomorrowEntries.length} 场宣讲会一览</h2>
   <table class="quick"><tr><th>时间</th><th>公司</th><th>地点</th><th>AI 核验</th></tr>
   ${tomorrowEntries.map((e) => {
     const hit = isHit(e);
