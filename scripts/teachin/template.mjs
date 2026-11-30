@@ -124,7 +124,9 @@ export function renderPage(state) {
     let label = '未核验';
     if (e.manual) {
       if (e.manual.related) {
-        label = '已读图核验,无命中';
+        // 备注里带实质信息(如双选会重点企业)就展示原文,纯核验结论才显示通用文案
+        const tag = (e.manual.tag || '').replace(/^已核验[:(:]\s*/, '');
+        label = tag.length > 12 ? tag : '已读图核验,无命中';
         cls = 'dim';
       } else {
         cls = 'mini-hit';
