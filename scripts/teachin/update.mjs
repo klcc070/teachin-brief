@@ -26,7 +26,8 @@ const BRIEF_FILE = join(ROOT, 'data', 'teachin', 'brief.md');
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(name);
-const noteArg = args[args.indexOf('--note') + 1];
+const noteArgs = [];
+for (let i = 0; i < args.length; i++) if (args[i] === '--note' && args[i + 1]) noteArgs.push(args[i + 1]);
 
 function loadState() {
   try {
@@ -89,7 +90,7 @@ async function main() {
   const diff = { added: [], removed: [], changed: [], needImage: [], failed: [] };
 
   // 人工读图结论写入;标签以"已核验"开头视为"无命中"(related,不算命中)
-  if (noteArg) {
+  for (const noteArg of noteArgs) {
     const [id, tag, positionsHtml] = noteArg.split('|');
     const related = /^已核验/.test(tag || '');
     state.manual = state.manual || {};
