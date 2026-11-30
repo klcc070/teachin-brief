@@ -34,7 +34,19 @@ export async function fetchText(url, timeoutMs = 25000) {
   const ac = new AbortController();
   const timer = setTimeout(() => ac.abort(), timeoutMs);
   try {
-    const res = await fetch(url, { headers: { 'User-Agent': UA, 'Referer': BASE + '/' }, signal: ac.signal });
+    // 登录态(可选):data/teachin/auth.local.json {"cookie":"JSESSIONID=...; ..."} — 就业网 2026-10 起宣讲会板块需登录
+    let cookie = '';
+    try {
+      cookie = JSON.parse(readFileSync(new URL('../../data/teachin/auth.local.json', import.meta.url), 'utf8')).cookie || '';
+    } catch {}
+    const headers = { 'User-Agent': UA, 'Referer': BASE + '/' };
+    if (cookie) headers.Cookie = cookie;
+    const res = await fetch(url, { headers, signal: ac.signal, redirect: 'manual' });
+    // 登录态失效(302 跳登录)时给出明确提示
+    const loc = res.headers.get('location') || '';
+    if (res.status >= 300 && res.status < 400 && /login|tpass/i.test(loc)) {
+      throw new Error('LOGIN_REQUIRED(登录态失效,请重新从浏览器复制 Cookie 到 data/teachin/auth.local.json)');
+    }
     if (!res.ok) throw new Error(`HTTP ${res.status} ${url}`);
     return Buffer.from(await res.arrayBuffer()).toString('utf8');
   } finally {
